@@ -1,0 +1,13 @@
+{
+  "name": "englishai-mock-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deterministic OpenAI-compatible Mock AI HTTP Server for EnglishAi testing and offline demos",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

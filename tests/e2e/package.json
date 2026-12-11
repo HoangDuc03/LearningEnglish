@@ -1,0 +1,20 @@
+{
+  "name": "english-ai-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Opaque-box Playwright E2E test suite for the AI English Learning Web Platform (CEFR A1-C1)",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test",
+    "test:list": "playwright test --list",
+    "test:tier1-2": "playwright test specs/tier1-2",
+    "test:tier3": "playwright test specs/tier3",
+    "test:tier4": "playwright test specs/tier4",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,98 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-englishai}
+      POSTGRES_USER: ${POSTGRES_USER:-englishai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_strong_postgres_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-englishai} -d ${POSTGRES_DB:-englishai}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - englishai_net
+
+  mock-ai:
+    build:
+      context: ./docker/mock-ai
+      dockerfile: Dockerfile
+    profiles:
+      - mock
+    restart: unless-stopped
+    ports:
+      - "${MOCK_AI_PORT:-8081}:8081"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - englishai_net
+
+  backend:
+    build:
+      context: .
+      dockerfile: src/backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: ${ASPNETCORE_URLS:-http://+:8080}
+      ConnectionStrings__DefaultConnection: ${ConnectionStrings__DefaultConnection:-Host=db;Port=5432;Database=${POSTGRES_DB:-englishai};Username=${POSTGRES_USER:-englishai};Password=${POSTGRES_PASSWORD:-change_me_strong_postgres_password}}
+      Jwt__Issuer: ${Jwt__Issuer:-EnglishAi.Api}
+      Jwt__Audience: ${Jwt__Audience:-EnglishAi.Client}
+      Jwt__SigningKey: ${Jwt__SigningKey:-REPLACE_WITH_AT_LEAST_32_CHARS_RANDOM_SECRET_KEY}
+      Jwt__ExpirationMinutes: ${Jwt__ExpirationMinutes:-1440}
+      AI_ALLOW_PRIVATE_URLS: ${AI_ALLOW_PRIVATE_URLS:-false}
+      AI_ALLOWED_INTERNAL_HOSTS: ${AI_ALLOWED_INTERNAL_HOSTS:-mock-ai,host.docker.internal}
+      DataProtection__KeyRingPath: ${DataProtection__KeyRingPath:-/app/dataprotection-keys}
+      DATA_PROTECTION_KEYS_DIR: ${DataProtection__KeyRingPath:-/app/dataprotection-keys}
+      Media__RootPath: ${Media__RootPath:-/app/data/audio}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    volumes:
+      - media_data:/app/data/audio
+      - dataprotection_keys:/app/dataprotection-keys
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - englishai_net
+
+  frontend:
+    build:
+      context: .
+      dockerfile: src/frontend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - englishai_net
+
+volumes:
+  pgdata:
+  media_data:
+  dataprotection_keys:
+
+networks:
+  englishai_net:
+    driver: bridge
