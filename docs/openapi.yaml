@@ -1,0 +1,1918 @@
+openapi: 3.0.3
+info:
+  title: "EnglishAi Platform API"
+  version: "1.0.0"
+  description: "AI-powered English learning web platform (CEFR A1-C1) with configurable AI-via-URL endpoints, 4-skill practice, timed 4-skill exams, and syllabus-based exam generation."
+servers:
+  - url: "http://localhost:3000"
+    description: "Nginx Reverse Proxy (Docker Compose)"
+  - url: "http://localhost:8080"
+    description: "Direct ASP.NET Core Backend API"
+security:
+  - bearerAuth: []
+tags:
+  - name: "Auth"
+  - name: "AiConfig"
+  - name: "Curriculum"
+  - name: "Media"
+  - name: "PracticeListening"
+  - name: "PracticeSpeaking"
+  - name: "PracticeReading"
+  - name: "PracticeWriting"
+  - name: "Exams"
+  - name: "Syllabus"
+  - name: "History"
+  - name: "Health"
+
+paths:
+  /api/auth/register:
+    post:
+      tags: ["Auth"]
+      summary: "Register a new user account"
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: "Registered successfully"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/auth/login:
+    post:
+      tags: ["Auth"]
+      summary: "Authenticate with email and password"
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: "Authenticated"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/auth/guest:
+    post:
+      tags: ["Auth"]
+      summary: "Create a guest session with persistent user ID"
+      security: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuestRequest"
+      responses:
+        "201":
+          description: "Guest session created"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/auth/upgrade-guest:
+    post:
+      tags: ["Auth"]
+      summary: "Upgrade current guest account to a registered account preserving history"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpgradeGuestRequest"
+      responses:
+        "200":
+          description: "Upgraded successfully"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/auth/me:
+    get:
+      tags: ["Auth"]
+      summary: "Get current authenticated user profile"
+      responses:
+        "200":
+          description: "Current user"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserDto"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/ai-config:
+    get:
+      tags: ["AiConfig"]
+      summary: "List user AI provider URL configurations (with masked API keys)"
+      responses:
+        "200":
+          description: "Configured AI providers"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiConfigListResponse"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+    put:
+      tags: ["AiConfig"]
+      summary: "Create or update AI-via-URL configuration"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertAiConfigRequest"
+      responses:
+        "200":
+          description: "Saved configuration"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpsertAiConfigResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/ai-config/test:
+    post:
+      tags: ["AiConfig"]
+      summary: "Test live Chat, STT, and TTS connectivity against configured AI URL"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestAiConfigRequest"
+      responses:
+        "200":
+          description: "Connectivity probe result"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestAiConfigResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+        "502":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/curriculum/topics:
+    get:
+      tags: ["Curriculum"]
+      summary: "Browse seeded StartUp 1-8 and CEFR A1-C1 topics"
+      parameters:
+        - name: "cefr"
+          in: "query"
+          required: false
+          schema:
+            $ref: "#/components/schemas/CefrLevel"
+        - name: "startupLevel"
+          in: "query"
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 8
+        - name: "search"
+          in: "query"
+          required: false
+          description: "Case-insensitive keyword search across title, description, grammar, and vocabulary"
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "Topic catalog"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TopicListResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/media/audio/{assetId}:
+    get:
+      tags: ["Media"]
+      summary: "Stream TTS or uploaded speaking audio file with HTTP Range support"
+      parameters:
+        - name: "assetId"
+          in: "path"
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "Full audio stream"
+          content:
+            audio/wav:
+              schema:
+                type: string
+                format: binary
+            audio/mpeg:
+              schema:
+                type: string
+                format: binary
+        "206":
+          description: "Partial audio byte range"
+          content:
+            audio/wav:
+              schema:
+                type: string
+                format: binary
+            audio/mpeg:
+              schema:
+                type: string
+                format: binary
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "404":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/practice/listening/generate:
+    post:
+      tags: ["PracticeListening"]
+      summary: "Generate a CEFR listening passage, questions, and optional AI TTS audio"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListeningGenerateRequest"
+      responses:
+        "200":
+          description: "Generated listening session"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListeningGenerateResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "502":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/practice/listening/{sessionId}/submit:
+    post:
+      tags: ["PracticeListening"]
+      summary: "Submit listening answers and reveal transcript + per-question feedback"
+      parameters:
+        - name: "sessionId"
+          in: "path"
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PracticeSubmitRequest"
+      responses:
+        "200":
+          description: "Graded listening result"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListeningSubmitResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "404":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/practice/speaking/evaluate:
+    post:
+      tags: ["PracticeSpeaking"]
+      summary: "Evaluate recorded or uploaded speaking audio via STT + AI rubric"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: ["audio", "cefrLevel", "promptText"]
+              properties:
+                audio:
+                  type: string
+                  format: binary
+                cefrLevel:
+                  $ref: "#/components/schemas/CefrLevel"
+                topicId:
+                  type: string
+                  format: uuid
+                promptText:
+                  type: string
+      responses:
+        "200":
+          description: "Speaking evaluation result"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpeakingEvaluateResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "413":
+          $ref: "#/components/responses/ProblemError"
+        "502":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/practice/speaking/dialogue/start:
+    post:
+      tags: ["PracticeSpeaking"]
+      summary: "Start an interactive multi-turn speaking Q&A dialogue (4/5/6 turns by CEFR)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DialogueStartRequest"
+      responses:
+        "200":
+          description: "Dialogue started with first examiner question"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DialogueStartResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "502":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/practice/speaking/dialogue/{dialogueId}/turn:
+    post:
+      tags: ["PracticeSpeaking"]
+      summary: "Submit learner audio reply for the current dialogue turn and get next question or final evaluation"
+      parameters:
+        - name: "dialogueId"
+          in: "path"
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: ["audio"]
+              properties:
+                audio:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: "Turn processed"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DialogueTurnResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "404":
+          $ref: "#/components/responses/ProblemError"
+        "413":
+          $ref: "#/components/responses/ProblemError"
+        "502":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/practice/speaking/dialogue/{dialogueId}/finish:
+    post:
+      tags: ["PracticeSpeaking"]
+      summary: "Finish an in-progress dialogue early (>=1 turn) and generate end-of-dialogue evaluation"
+      parameters:
+        - name: "dialogueId"
+          in: "path"
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "Final dialogue evaluation"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DialogueFinishResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "404":
+          $ref: "#/components/responses/ProblemError"
+        "502":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/practice/reading/generate:
+    post:
+      tags: ["PracticeReading"]
+      summary: "Generate a Reading test (Comprehension, Vocabulary, or SentenceStructure)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReadingGenerateRequest"
+      responses:
+        "200":
+          description: "Generated reading test"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadingGenerateResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "502":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/practice/reading/{sessionId}/submit:
+    post:
+      tags: ["PracticeReading"]
+      summary: "Submit reading answers and receive per-question + overall feedback"
+      parameters:
+        - name: "sessionId"
+          in: "path"
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PracticeSubmitRequest"
+      responses:
+        "200":
+          description: "Graded reading result"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadingSubmitResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "404":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/practice/writing/prompt:
+    post:
+      tags: ["PracticeWriting"]
+      summary: "Generate a CEFR-calibrated writing prompt"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WritingPromptRequest"
+      responses:
+        "200":
+          description: "Writing prompt"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WritingPromptResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "502":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/practice/writing/{sessionId}/submit:
+    post:
+      tags: ["PracticeWriting"]
+      summary: "Submit essay for AI rubric scoring and inline corrections"
+      parameters:
+        - name: "sessionId"
+          in: "path"
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WritingSubmitRequest"
+      responses:
+        "200":
+          description: "Evaluated writing submission"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WritingSubmitResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "404":
+          $ref: "#/components/responses/ProblemError"
+        "502":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/exams/suggested-duration:
+    post:
+      tags: ["Exams"]
+      summary: "Calculate deterministic suggested exam duration from CEFR, skills, and item counts"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuggestedDurationRequest"
+      responses:
+        "200":
+          description: "Suggested duration in minutes"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuggestedDurationResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/exams:
+    post:
+      tags: ["Exams"]
+      summary: "Create a multi-topic single or 4-skill combined exam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExamRequest"
+      responses:
+        "201":
+          description: "Exam created in Draft state"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamDetailResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "502":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/exams/{examId}/start:
+    post:
+      tags: ["Exams"]
+      summary: "Start exam countdown and freeze server-authoritative expiresAtUtc"
+      parameters:
+        - name: "examId"
+          in: "path"
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "Exam timer started"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamStartResponse"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "404":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/exams/{examId}/draft:
+    patch:
+      tags: ["Exams"]
+      summary: "Autosave in-progress exam answers"
+      parameters:
+        - name: "examId"
+          in: "path"
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExamDraftRequest"
+      responses:
+        "200":
+          description: "Draft saved"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamDraftResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "404":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/exams/{examId}/speaking-upload:
+    post:
+      tags: ["Exams"]
+      summary: "Upload speaking audio answer for a 4-skill exam speaking question"
+      parameters:
+        - name: "examId"
+          in: "path"
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: ["examQuestionId", "audio"]
+              properties:
+                examQuestionId:
+                  type: string
+                  format: uuid
+                audio:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: "Audio uploaded and transcribed"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSpeakingUploadResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "404":
+          $ref: "#/components/responses/ProblemError"
+        "413":
+          $ref: "#/components/responses/ProblemError"
+        "502":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/exams/{examId}/submit:
+    post:
+      tags: ["Exams"]
+      summary: "Finalize exam submission (Manual or Timeout within 15s server grace)"
+      parameters:
+        - name: "examId"
+          in: "path"
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExamSubmitRequest"
+      responses:
+        "200":
+          description: "Exam graded and finalized"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSubmitResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "404":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/syllabus-templates:
+    get:
+      tags: ["Syllabus"]
+      summary: "List built-in Sample Syllabus Templates and user-saved templates"
+      responses:
+        "200":
+          description: "Templates retrieved"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyllabusTemplateListResponse"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/syllabus-templates/parse:
+    post:
+      tags: ["Syllabus"]
+      summary: "Parse and validate a Json, Markdown, or Csv syllabus blueprint"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParseSyllabusRequest"
+      responses:
+        "200":
+          description: "Parse result (valid or structured errors)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ParseSyllabusResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/syllabus-templates/generate-exam:
+    post:
+      tags: ["Syllabus"]
+      summary: "Generate a shuffled exam from a sample template ID or custom syllabus content"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateFromSyllabusRequest"
+      responses:
+        "201":
+          description: "Shuffled syllabus exam created"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamDetailResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "404":
+          $ref: "#/components/responses/ProblemError"
+        "502":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/history:
+    get:
+      tags: ["History"]
+      summary: "List user practice, speaking dialogue, writing, and exam attempts"
+      parameters:
+        - name: "mode"
+          in: "query"
+          required: false
+          schema:
+            type: string
+        - name: "skill"
+          in: "query"
+          required: false
+          schema:
+            $ref: "#/components/schemas/Skill"
+        - name: "cefr"
+          in: "query"
+          required: false
+          schema:
+            $ref: "#/components/schemas/CefrLevel"
+        - name: "page"
+          in: "query"
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: "pageSize"
+          in: "query"
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: "Paginated attempt history"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HistoryListResponse"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/history/{attemptId}:
+    get:
+      tags: ["History"]
+      summary: "Retrieve full attempt breakdown, answers, and AI feedback"
+      parameters:
+        - name: "attemptId"
+          in: "path"
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "Attempt detail"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HistoryDetailResponse"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "404":
+          $ref: "#/components/responses/ProblemError"
+
+  /health/live:
+    get:
+      tags: ["Health"]
+      summary: "Liveness probe"
+      security: []
+      responses:
+        "200":
+          description: "Process is alive"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: ["status"]
+                properties:
+                  status:
+                    type: string
+                    example: "Healthy"
+
+  /health/ready:
+    get:
+      tags: ["Health"]
+      summary: "Readiness probe verifying PostgreSQL connectivity"
+      security: []
+      responses:
+        "200":
+          description: "Database connected and ready"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: ["status", "database"]
+                properties:
+                  status:
+                    type: string
+                    example: "Ready"
+                  database:
+                    type: string
+                    example: "Connected"
+        "503":
+          description: "Database unavailable"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    ProblemError:
+      description: "RFC 7807 error response"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+
+  schemas:
+    CefrLevel:
+      type: string
+      enum: ["A1", "A2", "B1", "B2", "C1"]
+    Skill:
+      type: string
+      enum: ["Listening", "Speaking", "Reading", "Writing"]
+    ProviderMode:
+      type: string
+      enum: ["OpenAiCompatible", "CustomEndpoint", "Mock"]
+    ReadingSubMode:
+      type: string
+      enum: ["Comprehension", "Vocabulary", "SentenceStructure"]
+    ExamMode:
+      type: string
+      enum: ["Practice", "FourSkillExam", "SyllabusExam"]
+    ExamStatus:
+      type: string
+      enum: ["Draft", "InProgress", "Submitted", "TimedOut"]
+    SubmissionReason:
+      type: string
+      enum: ["Manual", "Timeout"]
+    SyllabusFormat:
+      type: string
+      enum: ["Json", "Markdown", "Csv"]
+
+    ProblemDetails:
+      type: object
+      required: ["title", "status"]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        traceId:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+
+    UserDto:
+      type: object
+      required: ["id", "displayName", "isGuest", "targetCefr"]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          nullable: true
+        displayName:
+          type: string
+        isGuest:
+          type: boolean
+        targetCefr:
+          $ref: "#/components/schemas/CefrLevel"
+
+    RegisterRequest:
+      type: object
+      required: ["email", "password", "displayName", "targetCefr"]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        displayName:
+          type: string
+          minLength: 2
+          maxLength: 100
+        targetCefr:
+          $ref: "#/components/schemas/CefrLevel"
+
+    LoginRequest:
+      type: object
+      required: ["email", "password"]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    GuestRequest:
+      type: object
+      properties:
+        displayName:
+          type: string
+        targetCefr:
+          $ref: "#/components/schemas/CefrLevel"
+
+    UpgradeGuestRequest:
+      type: object
+      required: ["email", "password", "displayName"]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        displayName:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: ["token", "user"]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/UserDto"
+
+    AiConfigDto:
+      type: object
+      required: ["id", "name", "providerMode", "baseUrl", "chatModel", "sttModel", "ttsModel", "timeoutSeconds", "isActive"]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        providerMode:
+          $ref: "#/components/schemas/ProviderMode"
+        baseUrl:
+          type: string
+        maskedApiKey:
+          type: string
+          nullable: true
+        chatModel:
+          type: string
+        sttModel:
+          type: string
+        ttsModel:
+          type: string
+        chatPath:
+          type: string
+        sttPath:
+          type: string
+        ttsPath:
+          type: string
+        timeoutSeconds:
+          type: integer
+        isActive:
+          type: boolean
+
+    AiConfigListResponse:
+      type: object
+      required: ["configs"]
+      properties:
+        configs:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiConfigDto"
+
+    UpsertAiConfigRequest:
+      type: object
+      required: ["name", "providerMode", "baseUrl", "chatModel", "sttModel", "ttsModel", "timeoutSeconds", "isActive"]
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+        providerMode:
+          $ref: "#/components/schemas/ProviderMode"
+        baseUrl:
+          type: string
+        apiKey:
+          type: string
+          nullable: true
+        chatModel:
+          type: string
+        sttModel:
+          type: string
+        ttsModel:
+          type: string
+        chatPath:
+          type: string
+          default: "/v1/chat/completions"
+        sttPath:
+          type: string
+          default: "/v1/audio/transcriptions"
+        ttsPath:
+          type: string
+          default: "/v1/audio/speech"
+        timeoutSeconds:
+          type: integer
+          minimum: 5
+          maximum: 300
+        isActive:
+          type: boolean
+
+    UpsertAiConfigResponse:
+      type: object
+      required: ["config"]
+      properties:
+        config:
+          $ref: "#/components/schemas/AiConfigDto"
+
+    TestAiConfigRequest:
+      type: object
+      properties:
+        baseUrl:
+          type: string
+        apiKey:
+          type: string
+        providerMode:
+          $ref: "#/components/schemas/ProviderMode"
+        chatModel:
+          type: string
+        sttModel:
+          type: string
+        ttsModel:
+          type: string
+
+    TestAiConfigResponse:
+      type: object
+      required: ["success", "chatOk", "sttOk", "ttsOk", "latencyMs", "message"]
+      properties:
+        success:
+          type: boolean
+        chatOk:
+          type: boolean
+        sttOk:
+          type: boolean
+        ttsOk:
+          type: boolean
+        latencyMs:
+          type: integer
+        message:
+          type: string
+
+    TopicDto:
+      type: object
+      required: ["id", "cefrLevel", "startupLevel", "unitNumber", "slug", "title", "description", "grammarFocus", "vocabularyFocus", "gseRange"]
+      properties:
+        id:
+          type: string
+          format: uuid
+        cefrLevel:
+          $ref: "#/components/schemas/CefrLevel"
+        startupLevel:
+          type: integer
+        unitNumber:
+          type: integer
+        slug:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        grammarFocus:
+          type: array
+          items:
+            type: string
+        vocabularyFocus:
+          type: array
+          items:
+            type: string
+        gseRange:
+          type: string
+
+    TopicListResponse:
+      type: object
+      required: ["topics"]
+      properties:
+        topics:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopicDto"
+
+    QuestionItemDto:
+      type: object
+      required: ["id", "skill", "questionType", "prompt"]
+      properties:
+        id:
+          type: string
+          format: uuid
+        skill:
+          $ref: "#/components/schemas/Skill"
+        questionType:
+          type: string
+        prompt:
+          type: string
+        passage:
+          type: string
+          nullable: true
+        audioUrl:
+          type: string
+          nullable: true
+        maxPlays:
+          type: integer
+          nullable: true
+        options:
+          type: array
+          items:
+            type: string
+
+    QuestionFeedbackDto:
+      type: object
+      required: ["questionId", "isCorrect", "feedback"]
+      properties:
+        questionId:
+          type: string
+          format: uuid
+        userAnswer:
+          type: string
+          nullable: true
+        correctAnswer:
+          type: string
+          nullable: true
+        isCorrect:
+          type: boolean
+        feedback:
+          type: string
+
+    ListeningGenerateRequest:
+      type: object
+      required: ["cefrLevel", "topicIds", "questionCount", "generateAudio"]
+      properties:
+        cefrLevel:
+          $ref: "#/components/schemas/CefrLevel"
+        topicIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        questionCount:
+          type: integer
+          minimum: 1
+          maximum: 25
+        generateAudio:
+          type: boolean
+
+    ListeningGenerateResponse:
+      type: object
+      required: ["sessionId", "title", "questions"]
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        audioAssetId:
+          type: string
+          format: uuid
+          nullable: true
+        audioUrl:
+          type: string
+          nullable: true
+        maxPlays:
+          type: integer
+          nullable: true
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionItemDto"
+
+    PracticeAnswerInput:
+      type: object
+      required: ["questionId", "answerText"]
+      properties:
+        questionId:
+          type: string
+          format: uuid
+        answerText:
+          type: string
+
+    PracticeSubmitRequest:
+      type: object
+      required: ["answers"]
+      properties:
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/PracticeAnswerInput"
+
+    ListeningSubmitResponse:
+      type: object
+      required: ["score", "maxScore", "transcript", "perQuestionFeedback", "overallFeedback"]
+      properties:
+        score:
+          type: number
+        maxScore:
+          type: number
+        transcript:
+          type: string
+        perQuestionFeedback:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionFeedbackDto"
+        overallFeedback:
+          type: string
+
+    SpeakingEvaluateResponse:
+      type: object
+      required: ["sessionId", "audioAssetId", "transcript", "scores", "feedback", "improvementNotes"]
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        audioAssetId:
+          type: string
+          format: uuid
+        transcript:
+          type: string
+        scores:
+          type: object
+          additionalProperties:
+            type: number
+        feedback:
+          type: string
+        improvementNotes:
+          type: array
+          items:
+            type: string
+
+    DialogueStartRequest:
+      type: object
+      required: ["cefrLevel"]
+      properties:
+        cefrLevel:
+          $ref: "#/components/schemas/CefrLevel"
+        topicId:
+          type: string
+          format: uuid
+          nullable: true
+        maxTurns:
+          type: integer
+          minimum: 3
+          maximum: 6
+          nullable: true
+
+    DialogueStartResponse:
+      type: object
+      required: ["dialogueId", "maxTurns", "currentTurn", "examinerQuestion"]
+      properties:
+        dialogueId:
+          type: string
+          format: uuid
+        maxTurns:
+          type: integer
+        currentTurn:
+          type: integer
+        examinerQuestion:
+          type: string
+        examinerAudioUrl:
+          type: string
+          nullable: true
+
+    DialogueFinalEvaluation:
+      type: object
+      required: ["scores", "estimatedCefr", "overallFeedback", "perTurnTips", "improvementChecklist"]
+      properties:
+        scores:
+          type: object
+          additionalProperties:
+            type: number
+        estimatedCefr:
+          $ref: "#/components/schemas/CefrLevel"
+        overallFeedback:
+          type: string
+        perTurnTips:
+          type: array
+          items:
+            type: object
+            properties:
+              turnIndex:
+                type: integer
+              tip:
+                type: string
+        improvementChecklist:
+          type: array
+          items:
+            type: string
+
+    DialogueTurnResponse:
+      type: object
+      required: ["turnIndex", "userTranscript", "isComplete"]
+      properties:
+        turnIndex:
+          type: integer
+        userTranscript:
+          type: string
+        isComplete:
+          type: boolean
+        nextQuestion:
+          type: string
+          nullable: true
+        nextAudioUrl:
+          type: string
+          nullable: true
+        finalEvaluation:
+          $ref: "#/components/schemas/DialogueFinalEvaluation"
+
+    DialogueFinishResponse:
+      type: object
+      required: ["dialogueId", "finalEvaluation"]
+      properties:
+        dialogueId:
+          type: string
+          format: uuid
+        finalEvaluation:
+          $ref: "#/components/schemas/DialogueFinalEvaluation"
+
+    ReadingGenerateRequest:
+      type: object
+      required: ["cefrLevel", "topicIds", "subMode", "questionCount"]
+      properties:
+        cefrLevel:
+          $ref: "#/components/schemas/CefrLevel"
+        topicIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        subMode:
+          $ref: "#/components/schemas/ReadingSubMode"
+        questionCount:
+          type: integer
+          minimum: 1
+          maximum: 30
+
+    ReadingGenerateResponse:
+      type: object
+      required: ["sessionId", "passage", "questions"]
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        subMode:
+          $ref: "#/components/schemas/ReadingSubMode"
+        passage:
+          type: string
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionItemDto"
+
+    ReadingSubmitResponse:
+      type: object
+      required: ["score", "maxScore", "perQuestionFeedback", "overallFeedback"]
+      properties:
+        score:
+          type: number
+        maxScore:
+          type: number
+        perQuestionFeedback:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionFeedbackDto"
+        overallFeedback:
+          type: string
+
+    WritingPromptRequest:
+      type: object
+      required: ["cefrLevel", "topicIds"]
+      properties:
+        cefrLevel:
+          $ref: "#/components/schemas/CefrLevel"
+        topicIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        taskType:
+          type: string
+          nullable: true
+
+    WritingPromptResponse:
+      type: object
+      required: ["sessionId", "promptText", "taskType", "minWords", "maxWords"]
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        promptText:
+          type: string
+        taskType:
+          type: string
+        minWords:
+          type: integer
+        maxWords:
+          type: integer
+        checklistHints:
+          type: array
+          items:
+            type: string
+
+    WritingSubmitRequest:
+      type: object
+      required: ["essayText"]
+      properties:
+        essayText:
+          type: string
+          minLength: 1
+
+    WritingSubmitResponse:
+      type: object
+      required: ["wordCount", "scores", "overallFeedback", "corrections", "improvementTips"]
+      properties:
+        wordCount:
+          type: integer
+        scores:
+          type: object
+          additionalProperties:
+            type: number
+        overallFeedback:
+          type: string
+        corrections:
+          type: array
+          items:
+            type: object
+            properties:
+              original:
+                type: string
+              suggestion:
+                type: string
+              reason:
+                type: string
+        improvementTips:
+          type: array
+          items:
+            type: string
+
+    SuggestedDurationRequest:
+      type: object
+      required: ["cefrLevel", "skills", "questionCountBySkill"]
+      properties:
+        cefrLevel:
+          $ref: "#/components/schemas/CefrLevel"
+        skills:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/Skill"
+        questionCountBySkill:
+          type: object
+          additionalProperties:
+            type: integer
+
+    SuggestedDurationResponse:
+      type: object
+      required: ["suggestedMinutes", "breakdown"]
+      properties:
+        suggestedMinutes:
+          type: integer
+        breakdown:
+          type: object
+          additionalProperties:
+            type: integer
+
+    CreateExamRequest:
+      type: object
+      required: ["title", "mode", "cefrLevel", "topicIds", "skills", "configuredDurationMinutes"]
+      properties:
+        title:
+          type: string
+        mode:
+          $ref: "#/components/schemas/ExamMode"
+        cefrLevel:
+          $ref: "#/components/schemas/CefrLevel"
+        topicIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        skills:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/Skill"
+        configuredDurationMinutes:
+          type: integer
+          minimum: 5
+          maximum: 240
+        syllabusTemplateId:
+          type: string
+          format: uuid
+          nullable: true
+
+    ExamDetailResponse:
+      type: object
+      required: ["examId", "suggestedDurationMinutes", "configuredDurationMinutes", "questions"]
+      properties:
+        examId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        mode:
+          $ref: "#/components/schemas/ExamMode"
+        cefrLevel:
+          $ref: "#/components/schemas/CefrLevel"
+        status:
+          $ref: "#/components/schemas/ExamStatus"
+        suggestedDurationMinutes:
+          type: integer
+        configuredDurationMinutes:
+          type: integer
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionItemDto"
+
+    ExamStartResponse:
+      type: object
+      required: ["examId", "startedAtUtc", "expiresAtUtc", "status"]
+      properties:
+        examId:
+          type: string
+          format: uuid
+        startedAtUtc:
+          type: string
+          format: date-time
+        expiresAtUtc:
+          type: string
+          format: date-time
+        status:
+          $ref: "#/components/schemas/ExamStatus"
+
+    ExamAnswerInput:
+      type: object
+      required: ["examQuestionId"]
+      properties:
+        examQuestionId:
+          type: string
+          format: uuid
+        answerText:
+          type: string
+          nullable: true
+        audioAssetId:
+          type: string
+          format: uuid
+          nullable: true
+
+    ExamDraftRequest:
+      type: object
+      required: ["answers"]
+      properties:
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExamAnswerInput"
+
+    ExamDraftResponse:
+      type: object
+      required: ["savedAtUtc"]
+      properties:
+        savedAtUtc:
+          type: string
+          format: date-time
+
+    ExamSpeakingUploadResponse:
+      type: object
+      required: ["audioAssetId", "transcript"]
+      properties:
+        audioAssetId:
+          type: string
+          format: uuid
+        transcript:
+          type: string
+
+    ExamSubmitRequest:
+      type: object
+      required: ["submissionReason", "answers"]
+      properties:
+        submissionReason:
+          $ref: "#/components/schemas/SubmissionReason"
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExamAnswerInput"
+
+    ExamSubmitResponse:
+      type: object
+      required: ["status", "totalScore", "maxScore", "skillBreakdown", "perQuestionFeedback", "overallFeedback"]
+      properties:
+        examId:
+          type: string
+          format: uuid
+        status:
+          $ref: "#/components/schemas/ExamStatus"
+        totalScore:
+          type: number
+        maxScore:
+          type: number
+        skillBreakdown:
+          type: object
+          additionalProperties:
+            type: number
+        perQuestionFeedback:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionFeedbackDto"
+        overallFeedback:
+          type: string
+
+    SyllabusTemplateDto:
+      type: object
+      required: ["id", "title", "sourceFormat", "cefrMin", "cefrMax", "isSampleTemplate", "suggestedDurationMinutes"]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        sourceFormat:
+          $ref: "#/components/schemas/SyllabusFormat"
+        cefrMin:
+          $ref: "#/components/schemas/CefrLevel"
+        cefrMax:
+          $ref: "#/components/schemas/CefrLevel"
+        isSampleTemplate:
+          type: boolean
+        suggestedDurationMinutes:
+          type: integer
+        rawSampleContent:
+          type: string
+          nullable: true
+
+    SyllabusTemplateListResponse:
+      type: object
+      required: ["sampleTemplates", "userTemplates"]
+      properties:
+        sampleTemplates:
+          type: array
+          items:
+            $ref: "#/components/schemas/SyllabusTemplateDto"
+        userTemplates:
+          type: array
+          items:
+            $ref: "#/components/schemas/SyllabusTemplateDto"
+
+    ParseSyllabusRequest:
+      type: object
+      required: ["format", "content"]
+      properties:
+        format:
+          $ref: "#/components/schemas/SyllabusFormat"
+        content:
+          type: string
+
+    ParseSyllabusResponse:
+      type: object
+      required: ["valid", "errors"]
+      properties:
+        valid:
+          type: boolean
+        blueprint:
+          type: object
+          nullable: true
+          additionalProperties: true
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              line:
+                type: integer
+                nullable: true
+              field:
+                type: string
+              code:
+                type: string
+              message:
+                type: string
+
+    GenerateFromSyllabusRequest:
+      type: object
+      required: ["shuffleQuestions", "shuffleOptions"]
+      properties:
+        templateId:
+          type: string
+          format: uuid
+          nullable: true
+        format:
+          $ref: "#/components/schemas/SyllabusFormat"
+        content:
+          type: string
+          nullable: true
+        shuffleQuestions:
+          type: boolean
+          default: true
+        shuffleOptions:
+          type: boolean
+          default: true
+        configuredDurationMinutes:
+          type: integer
+          minimum: 5
+          maximum: 240
+          nullable: true
+
+    HistoryItemSummary:
+      type: object
+      required: ["attemptId", "kind", "title", "cefrLevel", "status", "createdAtUtc"]
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        title:
+          type: string
+        cefrLevel:
+          $ref: "#/components/schemas/CefrLevel"
+        status:
+          type: string
+        score:
+          type: number
+          nullable: true
+        maxScore:
+          type: number
+          nullable: true
+        createdAtUtc:
+          type: string
+          format: date-time
+
+    HistoryListResponse:
+      type: object
+      required: ["items", "totalCount", "page", "pageSize"]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/HistoryItemSummary"
+        totalCount:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+
+    HistoryDetailResponse:
+      type: object
+      required: ["attemptId", "kind", "title", "cefrLevel", "status"]
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        title:
+          type: string
+        cefrLevel:
+          $ref: "#/components/schemas/CefrLevel"
+        status:
+          type: string
+        score:
+          type: number
+          nullable: true
+        maxScore:
+          type: number
+          nullable: true
+        breakdown:
+          type: object
+          additionalProperties:
+            type: number
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        overallFeedback:
+          type: string
+          nullable: true
+        createdAtUtc:
+          type: string
+          format: date-time

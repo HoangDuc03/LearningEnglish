@@ -1,0 +1,1 @@
+export { SyllabusBuilderPage } from './SyllabusBuilderPage';

@@ -1,0 +1,18 @@
+- Công nghệ sử dụng: 
+ + Fontend: React
+ + Backend: C#
+ + Cơ sở dữ liệu: postgresql
+ + Triển khai trên máy chủ: Docker
+
+- Mục tiêu: Tạo 1 trang web học tiếng anh áp dụng AI (sử dụng kết nối AI qua URL).
+
+- Chức năng chính:
+ + Ôn tập 4 kĩ năng trong tiếng anh: Nghe, nói, đọc , viết theo các chủ đề từ A1 -> C1
+   Nghe: Nếu có thể có thể triển khai các file nghe do AI tự tổng hợp
+   Nói: Cho phép ghi âm trực tiếp trên web hoặc cho phép tải file ghi âm lên. Qua đánh giá và cho nhận xét, lưu ý cần cải thiện.
+   Đọc: Tạo các bài kiểm tra theo chủ đề. Bên cạnh đó có các bài để kiểm tra Từ vựng, cấu trúc câu ,... Có đưa đánh giá cuối bài và nhận xét từng câu trả lời.
+   Viết: Tạo chủ đề, sau khi viết sẽ đánh giá bài viết.
+   Các bài kiểm tra sẽ có thời gian như người dùng cài đặt(có đề cử thời gian). Cho phép chọn các loại chủ đề trong 1 bài kiểm tra. Có thể có bài kiểm tra cùng lúc 4 kĩ năng. Bài kiểm tra nói có phần đối đáp, đưa câu hỏi và yêu cầu người học sẽ ghi âm ngay câu trả lời lên web, đưa ra nhận xét khi kết thúc cuộc đối thoại.
+   Có tự tạo bài kiểm tra theo đề cương(trộn câu hỏi).
+
+

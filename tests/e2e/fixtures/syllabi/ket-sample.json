@@ -1,0 +1,96 @@
+{
+  "title": "Cambridge A2 Key & StartUp 2 Midterm",
+  "cefrLevel": "A2",
+  "recommendedDurationMinutes": 45,
+  "units": [
+    {
+      "unitCode": "U01",
+      "topic": "Jobs and Daily Routines",
+      "objectives": [
+        "Present simple routines",
+        "Occupation vocabulary",
+        "Workplaces and schedules"
+      ],
+      "questions": [
+        {
+          "questionId": "KET-R1-01",
+          "skill": "reading",
+          "type": "mcq",
+          "prompt": "Where does a receptionist usually work?",
+          "options": [
+            "At a hotel front desk",
+            "In an airplane cockpit",
+            "On a farm tractor"
+          ],
+          "correctOptionIndex": 0,
+          "explanation": "A receptionist greets visitors and guests at a front desk."
+        },
+        {
+          "questionId": "KET-R5-01",
+          "skill": "reading",
+          "type": "open_cloze",
+          "prompt": "She ___ to work by bus every morning.",
+          "acceptedAnswers": [
+            "goes",
+            "travels",
+            "commutes"
+          ],
+          "explanation": "Third-person singular present simple takes -es or -s."
+        },
+        {
+          "questionId": "KET-L1-01",
+          "skill": "listening",
+          "type": "mcq",
+          "audioScript": "Manager: Good morning everyone. Just a reminder that our daily office briefing starts at quarter past nine, not half past eleven.",
+          "prompt": "What time does the morning office meeting start?",
+          "options": [
+            "At quarter past nine",
+            "At half past eleven",
+            "At five in the afternoon"
+          ],
+          "correctOptionIndex": 0,
+          "explanation": "The manager confirms the daily briefing begins at 9:15 a.m."
+        }
+      ]
+    },
+    {
+      "unitCode": "U02",
+      "topic": "Travel and Directions",
+      "objectives": [
+        "Asking for and giving directions",
+        "Public transport vocabulary",
+        "Short personal messages"
+      ],
+      "questions": [
+        {
+          "questionId": "KET-L2-01",
+          "skill": "listening",
+          "type": "mcq",
+          "audioScript": "Station Announcer: Attention please. The next fast train to Cambridge is now boarding at Platform 6. Passengers with tickets for Platform 2 should wait for the Oxford service.",
+          "prompt": "Which platform does the train to Cambridge leave from?",
+          "options": [
+            "Platform 2",
+            "Platform 6",
+            "Platform 9"
+          ],
+          "correctOptionIndex": 1,
+          "explanation": "The station announcement directs passengers for Cambridge to Platform 6."
+        },
+        {
+          "questionId": "KET-W6-01",
+          "skill": "writing",
+          "type": "guided_email",
+          "prompt": "Write an email (25-35 words) to your friend Sam explaining how to get from the train station to your workplace.",
+          "minWords": 25
+        },
+        {
+          "questionId": "KET-S1-01",
+          "skill": "speaking",
+          "type": "dialogue_qa",
+          "prompt": "Describe how you usually travel to school or work and what you like about your daily journey.",
+          "dialogueTurns": 4
+        }
+      ]
+    }
+  ]
+}

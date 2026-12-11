@@ -1,0 +1,15 @@
+{
+  "title": "Broken Syllabus Fixture",
+  "cefrLevel": "A2",
+  "units": [
+    {
+      "unitCode": "U01",
+      "topic": "Broken JSON Syntax",
+      "questions": [
+        {
+          "skill": "reading",
+          "type": "mcq",
+          "prompt": "This JSON file intentionally has a trailing comma and missing closing brackets.",
+        },
+      ]
+    }

@@ -1,0 +1,4 @@
+title,cefrLevel,recommendedDurationMinutes,unitCode,topic,objectives,questionId,skill,type,prompt,options,correctOptionIndex,acceptedAnswers,minWords,explanation
+Invalid Field Boundary Syllabus,A2,30,U01,Empty Prompt Violation,Validate non-empty prompt requirement,MF-01,reading,mcq,,"Option A|Option B|Option C",0,,,"Prompt cannot be empty."
+Invalid Field Boundary Syllabus,A2,30,U02,Unknown Skill Violation,Validate canonical skill enum,MF-02,invalid_skill,mcq,"Choose the correct answer.","First|Second|Third",1,,,"Skill must be one of listening/reading/writing/speaking."
+Invalid Field Boundary Syllabus,A2,30,U03,Out Of Range Index Violation,Validate MCQ correctOptionIndex bounds,MF-03,reading,mcq,"Select the valid sentence.","He go home.|He goes home.|He going home.",5,,,"correctOptionIndex 5 is out of bounds for 3 options."

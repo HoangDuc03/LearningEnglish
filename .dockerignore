@@ -1,0 +1,39 @@
+# Large curriculum media assets (>2 GB)
+StartUp */
+
+# Git & Docs
+**/.git
+**/.gitignore
+docs/
+RunLocal/
+README.md
+BRD.txt
+
+# Node / Vite / Tests
+**/node_modules
+**/dist
+**/.vite
+tests/
+**/playwright-report
+**/test-results
+**/coverage
+
+# .NET build outputs & IDE files
+**/bin
+**/obj
+**/TestResults
+*.user
+*.suo
+.vs/
+.vscode/
+
+# Secrets & local runtime state
+.env
+.env.*
+!.env.example
+dataprotection-keys/
+data/audio/
+
+# Agent metadata
+.agents/
+**/.agents/

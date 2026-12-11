@@ -1,0 +1,41 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Curriculum binary assets (>2 GB)
+StartUp */
+
+# Runtime data & encryption keys
+dataprotection-keys/
+data/
+*.db
+*.sqlite
+
+# Node / Frontend / Playwright
+**/node_modules/
+**/dist/
+**/build/
+**/.vite/
+npm-debug.log*
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.playwright/
+
+# .NET / C#
+**/bin/
+**/obj/
+**/TestResults/
+*.user
+*.suo
+*.userprefs
+.vs/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
