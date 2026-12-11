@@ -7,6 +7,7 @@ Hệ thống **AI English Learning Platform** hỗ trợ kết nối linh hoạt
 - **Groq**
    + Sử dụng cho STT
    + model: whisper-large-v3-turbo
+   + Chat base: https://api.groq.com/openai
    + Có hướng dẫn lấy bên dưới 4M/tháng
 - **Azure Speech Pronunciation Assessment (Optional)**
    + Tự xem hướng dẫn lấy Azure Speech Pronunciation Assessment
@@ -16,6 +17,7 @@ Hệ thống **AI English Learning Platform** hỗ trợ kết nối linh hoạt
 - **DeepSeek**
    + Sử dụng cho Chat
    + model: deepseek-v4.1-flash
+   + Chat base: https://1gw.gwai.cloud
    + sk-ant-api03-egYl0REYojEFaerZt2vZ76HtOFGqtD1414OGTfAazeonNIVP4j7SdN6UX2WO0MCOvW7TD5ZZA6R4NkAcaqNYtw
 
 ---
