@@ -5,18 +5,18 @@ Hệ thống **AI English Learning Platform** hỗ trợ kết nối linh hoạt
 ---
 **AI Đức hay dùng** 
 - **Groq**
-   Sử dụng cho STT
-   model: whisper-large-v3-turbo
-   Có hướng dẫn lấy bên dưới 4M/tháng
+   + Sử dụng cho STT
+   + model: whisper-large-v3-turbo
+   + Có hướng dẫn lấy bên dưới 4M/tháng
 - **Azure Speech Pronunciation Assessment (Optional)**
-   Tự xem hướng dẫn lấy Azure Speech Pronunciation Assessment
-   5h / tháng.
-   Không lấy cũng được, con này đánh giá mình phát âm, còn nếu không có nó sẽ đánh giá sự tự tin của mình và thời gian nói thôi. 
+   + Tự xem hướng dẫn lấy Azure Speech Pronunciation Assessment
+   + 5h / tháng.
+   + Không lấy cũng được, con này đánh giá mình phát âm, còn nếu không có nó sẽ đánh giá sự tự tin của mình và thời gian nói thôi. 
 
 - **DeepSeek**
-   Sử dụng cho Chat
-   model: deepseek-v4.1-flash
-   sk-ant-api03-egYl0REYojEFaerZt2vZ76HtOFGqtD1414OGTfAazeonNIVP4j7SdN6UX2WO0MCOvW7TD5ZZA6R4NkAcaqNYtw
+   + Sử dụng cho Chat
+   + model: deepseek-v4.1-flash
+   + sk-ant-api03-egYl0REYojEFaerZt2vZ76HtOFGqtD1414OGTfAazeonNIVP4j7SdN6UX2WO0MCOvW7TD5ZZA6R4NkAcaqNYtw
 
 ---
 ## 1. Các thành phần AI mà hệ thống sử dụng
