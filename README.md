@@ -115,3 +115,4 @@ npx playwright test
 - **[`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIGN.md)** — Full System Design: C4 & Docker architecture, 12-table PostgreSQL ERD & DDL, 33 REST endpoints, 6 AI JSON schemas, UI/UX flows, 80-unit StartUp 1–8 catalog, Cambridge A2 Key (KET) benchmarks, and sample syllabus templates.
 - **[`docs/openapi.yaml`](docs/openapi.yaml)** — OpenAPI `3.0.3` machine-readable API contract.
 - **[`docs/BRD_CHECKLIST.md`](docs/BRD_CHECKLIST.md)** — Independent 1:1 traceability checklist verifying `BRD.txt` (`BRD-01`..`BRD-16`), `REQ-01`..`REQ-14`, `StartUp 1`–`8`, and Cambridge KET coverage.
+- **[`docs/API_KEY_GUIDE.md`](docs/API_KEY_GUIDE.md)** — Hướng dẫn cách lấy API Key (OpenAI, Gemini, Groq, OpenRouter, Anthropic, Ollama) và cấu hình vào `/settings/ai`.
